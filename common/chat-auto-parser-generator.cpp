@@ -130,7 +130,11 @@ common_peg_arena autoparser::build_parser(const generation_params & inputs, cons
         } else {
             parser = content.build_parser(ctx);
         }
-        const std::string reasoning_start = trim_whitespace(reasoning.start);
+        // the response format grammar constrains the whole output, and the sampler is
+        // prefilled with the full generation prompt. a prefix cut at the reasoning start
+        // tag cannot match that prefill, so keep the tag when it is not extracted.
+        const bool keep_reasoning_start = has_response_format && !ctx.extracting_reasoning;
+        const std::string reasoning_start = keep_reasoning_start ? "" : trim_whitespace(reasoning.start);
         return pure_content ? p.prefix(generation_prompt, reasoning_start) + parser : p.prefix(generation_prompt, reasoning_start) << parser;
     });
 }
